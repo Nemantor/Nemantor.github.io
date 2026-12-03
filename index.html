@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Efe Arda Ongan — Robotics and Reinforcement Learning</title>
+<meta name="description" content="Efe Arda Ongan (Efe Ongan): robotics and reinforcement learning for humanoid and legged robots. Papers, project pages and contact.">
+<meta name="author" content="Efe Arda Ongan">
+<link rel="canonical" href="https://nemantor.github.io/">
+
+<!-- How the page appears when its link is shared. -->
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Efe Arda Ongan">
+<meta property="og:description" content="Robotics and reinforcement learning for humanoid and legged robots. Papers, project pages and contact.">
+<meta property="og:url" content="https://nemantor.github.io/">
+<meta property="og:site_name" content="Efe Arda Ongan">
+<meta property="profile:first_name" content="Efe Arda">
+<meta property="profile:last_name" content="Ongan">
+<meta name="twitter:card" content="summary">
+
+<!-- Tells search engines who this page is about, including the shorter
+     name used on the papers, and which other profiles are the same person. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "mainEntity": {
+    "@type": "Person",
+    "name": "Efe Arda Ongan",
+    "alternateName": "Efe Ongan",
+    "url": "https://nemantor.github.io/",
+    "affiliation": { "@type": "CollegeOrUniversity", "name": "ETH Zürich", "url": "https://ethz.ch/" },
+    "knowsAbout": ["Robotics", "Reinforcement learning", "Humanoid robots", "Legged locomotion"],
+    "sameAs": [
+      "https://github.com/Nemantor",
+      "https://arxiv.org/search/?searchtype=author&query=Ongan%2C+E"
+    ]
+  }
+}
+</script>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23fff' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M16 1a15 15 0 0 0 0 30z' fill='%23000'/%3E%3C/svg%3E">
+<script>
+  /* Runs before first paint so a saved choice never flashes the other way. */
+  document.documentElement.className = "js";
+  try {
+    var saved = localStorage.getItem("bw-theme");
+    if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {}
+</script>
+<style>
+  /* ------------------------------------------------------------------
+     The whole palette. Nothing else on this page declares a colour,
+     apart from the cursor lens, which needs a literal white to invert.
+     ------------------------------------------------------------------ */
+  :root {
+    --ink: #000;
+    --paper: #fff;
+
+    --gutter: clamp(1rem, 4vw, 3rem);
+    --bar-h: 3.5rem;
+    --rule: 2px;
+
+    --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ink: #fff; --paper: #000; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --ink: #fff; --paper: #000; color-scheme: dark; }
+
+  /* ---------------------------------------------------------- base -- */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scrollbar-color: var(--ink) var(--paper);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 1.0625rem/1.5 var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, p, ol, ul { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; }
+
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+  ::selection { background: var(--ink); color: var(--paper); }
+  .foot ::selection { background: var(--paper); color: var(--ink); }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+
+  .label {
+    font: 500 .75rem/1.2 var(--mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .arrow { width: .7em; height: .7em; flex: none; }
+  .arrow--up { rotate: -45deg; }
+
+  /* ----------------------------------------------------------- bar -- */
+  .bar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    min-height: var(--bar-h);
+    padding: 0 var(--gutter);
+    background: var(--paper);
+    border-bottom: var(--rule) solid var(--ink);
+  }
+  .brand {
+    font-weight: 700; font-size: 1.125rem; letter-spacing: -.02em;
+    white-space: nowrap; text-decoration: none;
+  }
+  .nav { display: flex; align-items: center; gap: clamp(.75rem, 2.5vw, 2rem); }
+  .nav a { padding: .5rem 0; text-decoration: none; }
+  .nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+  .invert {
+    display: none; align-items: center; gap: .5rem;
+    padding: .5rem .7rem;
+    border: var(--rule) solid var(--ink); border-radius: 0;
+    background: var(--paper);
+    cursor: pointer;
+  }
+  .js .invert { display: inline-flex; }
+  .invert:hover { background: var(--ink); color: var(--paper); }
+  .invert__icon {
+    width: 1em; height: 1em; border-radius: 50%;
+    border: 2px solid currentColor;
+    background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+  }
+  @media (max-width: 30rem) {
+    .brand { font-size: 1rem; }
+    .bar { gap: .6rem; }
+    .nav { gap: .6rem; }
+    .nav .label { letter-spacing: .06em; }
+    .nav__extra { display: none; }
+    .invert { padding: .5rem; }
+    .invert__text {
+      position: absolute; width: 1px; height: 1px; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+    }
+  }
+
+  /* --------------------------------------------------------- intro -- */
+  .intro {
+    display: grid; grid-template-rows: auto minmax(15rem, 1fr);
+    min-height: clamp(30rem, calc(100vh - var(--bar-h)), 64rem);
+    min-height: clamp(30rem, calc(100svh - var(--bar-h)), 64rem);
+    border-bottom: var(--rule) solid var(--ink);
+  }
+  .intro__text { padding: var(--gutter) var(--gutter) 0; }
+  .intro__tags { display: flex; flex-wrap: wrap; gap: .4em 1.6em; }
+  .intro__tags li { display: flex; align-items: center; gap: .7em; }
+  .intro__tags li::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: var(--ink); }
+
+  .name {
+    margin-top: clamp(1rem, 3vw, 2.25rem);
+    font-weight: 700; font-size: clamp(3.25rem, 12.2vw, 15rem);
+    line-height: .86; letter-spacing: -.055em;
+    white-space: nowrap;
+  }
+  @media (max-width: 45rem) {
+    .name { font-size: clamp(3.25rem, 21vw, 9rem); }
+    .name span { display: block; }
+  }
+
+  /* The dot field is drawn by the script at the end of the page. */
+  .intro__field { position: relative; min-height: 15rem; }
+  .intro__field canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+  /* ------------------------------------------------------ sections -- */
+  .section {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+    column-gap: var(--gutter); row-gap: 2rem;
+    padding: clamp(3.5rem, 9vw, 8rem) var(--gutter);
+    border-bottom: var(--rule) solid var(--ink);
+    scroll-margin-top: var(--bar-h);
+  }
+  .section > .label {
+    display: flex; align-items: center; gap: .7em;
+    align-self: start; padding-top: .5rem;
+  }
+  .section > .label::before { content: ""; width: .75em; height: .75em; background: var(--ink); }
+  @media (max-width: 45rem) { .section { grid-template-columns: 1fr; } }
+
+  /* -------------------------------------------------------- papers -- */
+  .papers { border-top: var(--rule) solid var(--ink); }
+  .paper {
+    display: grid; grid-template-columns: 9.5rem minmax(0, 1fr);
+    column-gap: 1.5rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem) 0;
+    border-bottom: var(--rule) solid var(--ink);
+  }
+  .paper__meta { padding-top: .55rem; line-height: 1.6; }
+  .paper__title {
+    font-weight: 700; font-size: clamp(1.5rem, 3.1vw, 2.5rem);
+    line-height: 1.04; letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .paper__title a { text-decoration: none; }
+  .paper__title a:hover { text-decoration: underline; text-decoration-thickness: .07em; text-underline-offset: .12em; }
+  .paper__authors { margin-top: .9rem; max-width: 62ch; }
+  .paper__authors b { font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+  .paper__gist { margin-top: .6rem; max-width: 62ch; }
+  .paper__links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+  .chip {
+    display: inline-flex; align-items: center; gap: .55em;
+    padding: .55rem .75rem;
+    border: var(--rule) solid var(--ink);
+    text-decoration: none;
+  }
+  .chip:hover { background: var(--ink); color: var(--paper); }
+  .section > .papers__note { grid-column: 2; }
+  .section > .papers__note::before { content: none; }
+  @media (max-width: 60rem) {
+    .paper { grid-template-columns: 1fr; }
+    .paper__meta { padding: 0 0 .6rem; }
+    .paper__meta br { display: none; }
+    .paper__meta span:last-child::before { content: " / "; }
+  }
+  @media (max-width: 45rem) { .section > .papers__note { grid-column: 1; } }
+
+  /* --------------------------------------------------------- links -- */
+  .links li:first-child a { border-top: var(--rule) solid var(--ink); }
+  .links a {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: baseline; column-gap: 1.25rem;
+    padding: clamp(1rem, 2.2vw, 1.6rem) .5rem;
+    margin: 0 -.5rem;
+    border-bottom: var(--rule) solid var(--ink);
+    text-decoration: none;
+  }
+  .links a:hover { background: var(--ink); color: var(--paper); }
+  .links__name {
+    font-weight: 700; font-size: clamp(1.75rem, 4.6vw, 4rem);
+    line-height: 1; letter-spacing: -.045em;
+  }
+  .links__url { overflow-wrap: anywhere; text-align: right; }
+  .links .arrow { width: clamp(1.25rem, 2.6vw, 2.25rem); height: clamp(1.25rem, 2.6vw, 2.25rem); align-self: center; }
+  @media (max-width: 45rem) {
+    .links a { grid-template-columns: minmax(0, 1fr) auto; row-gap: .5rem; }
+    .links__url { grid-row: 2; grid-column: 1 / -1; text-align: left; }
+  }
+
+  /* ------------------------------------------------------- contact -- */
+  .lede {
+    max-width: 40ch;
+    font-size: clamp(1.0625rem, 1.6vw, 1.3125rem); line-height: 1.4;
+  }
+  .biglink {
+    display: inline-flex; align-items: baseline; gap: .2em;
+    margin: 1.25rem 0 0 -.12em; padding: .1em .12em .16em;
+    font-weight: 700; font-size: clamp(1.875rem, 6.6vw, 6rem);
+    line-height: 1; letter-spacing: -.045em;
+    text-decoration: none;
+    border-bottom: max(3px, .06em) solid currentColor;
+    overflow-wrap: anywhere;
+  }
+  .biglink:hover { background: var(--ink); color: var(--paper); border-bottom-color: var(--ink); }
+  /* Written backwards in the HTML; drawn right-to-left so it reads correctly. */
+  .mail__text { unicode-bidi: bidi-override; direction: rtl; }
+  .mail__text.is-plain { unicode-bidi: normal; direction: ltr; }
+  .contact__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+  .copy { display: none; border-radius: 0; background: var(--paper); cursor: pointer; }
+  .js .copy { display: inline-flex; }
+
+  /* ---------------------------------------------------------- foot -- */
+  .foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: .75rem 2rem;
+    padding: 1.5rem var(--gutter);
+    background: var(--ink); color: var(--paper);
+  }
+  .foot a { display: inline-flex; align-items: center; gap: .6em; text-decoration: none; }
+  .foot a:hover { text-decoration: underline; text-underline-offset: .3em; }
+
+  /* ---------------------------------------------------------- lens -- */
+  /* Follows a mouse pointer and flips black and white beneath it. */
+  .lens {
+    position: fixed; left: 0; top: 0; z-index: 100;
+    width: 9rem; height: 9rem; margin: -4.5rem 0 0 -4.5rem;
+    border-radius: 50%;
+    background: #fff;
+    mix-blend-mode: difference;
+    pointer-events: none;
+    visibility: hidden; scale: 0;
+    transition: scale .25s cubic-bezier(.2, .8, .2, 1), visibility 0s .25s;
+  }
+  .lens.is-on {
+    visibility: visible; scale: 1;
+    transition: scale .25s cubic-bezier(.2, .8, .2, 1);
+  }
+
+  @media print {
+    .lens, .invert, .nav { display: none !important; }
+    .bar { position: static; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 24 24">
+    <path d="M5 19 19 5M8 5h11v11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/>
+  </symbol>
+</svg>
+
+<header class="bar" id="top">
+  <a class="brand" href="#top">Efe Arda Ongan</a>
+  <nav class="nav" aria-label="Sections">
+    <a class="label" href="#papers">Papers</a>
+    <a class="label nav__extra" href="#links">Links</a>
+    <a class="label" href="#contact">Contact</a>
+    <button class="invert label" id="invert" type="button" aria-pressed="false">
+      <span class="invert__icon" aria-hidden="true"></span>
+      <span class="invert__text">Invert</span>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <section class="intro" aria-labelledby="name">
+    <div class="intro__text">
+      <ul class="intro__tags label">
+        <li>Robotics</li>
+        <li>Reinforcement learning</li>
+        <li>Humanoid &amp; legged locomotion</li>
+      </ul>
+      <h1 class="name" id="name"><span>Efe Arda</span> <span>Ongan</span></h1>
+    </div>
+    <div class="intro__field" aria-hidden="true"><canvas id="field"></canvas></div>
+  </section>
+
+  <section class="section" id="papers" aria-labelledby="papers-h">
+    <h2 class="label" id="papers-h">Papers</h2>
+    <ol class="papers">
+      <li class="paper">
+        <p class="paper__meta label"><span>2026</span><br><span>arXiv preprint</span></p>
+        <div>
+          <h3 class="paper__title"><a href="https://arxiv.org/abs/2608.29769">Learning Agile Perceptive Traversal of Sparse 3D Structures for Humanoids</a></h3>
+          <p class="paper__authors"><b>Efe Ongan</b>, Chong Zhang, Boyang Sun, Andrei Cramariuc, Cesar Cadena, Marco Hutter</p>
+          <p class="paper__gist">A humanoid jumps up to monkey bars, swings across and lands, guided only by a head-mounted lidar. On hardware the full sequence succeeded in 14 of 15 trials.</p>
+          <ul class="paper__links">
+            <li><a class="chip label" href="https://arxiv.org/abs/2608.29769">arXiv <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+            <li><a class="chip label" href="https://arxiv.org/pdf/2608.29769">PDF <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+            <li><a class="chip label" href="https://nemantor.github.io/sparse-3d-traversal-website/">Project page <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+          </ul>
+        </div>
+      </li>
+
+      <li class="paper">
+        <p class="paper__meta label"><span>2026</span><br><span>arXiv preprint</span></p>
+        <div>
+          <h3 class="paper__title"><a href="https://arxiv.org/abs/2603.20147">AGILE: A Comprehensive Workflow for Humanoid Loco-Manipulation Learning</a></h3>
+          <p class="paper__authors">Huihua Zhao*, Rafael Cathomen*, Lionel Gulich, Wei Liu, <b>Efe Arda Ongan</b>, Michael Lin, Shalin Jain, Soha Pouya, Yan Chang</p>
+          <p class="paper__gist">An end-to-end workflow for humanoid reinforcement learning, from environment checks through training and evaluation to deployment, validated on the Unitree G1 and Booster T1.</p>
+          <ul class="paper__links">
+            <li><a class="chip label" href="https://arxiv.org/abs/2603.20147">arXiv <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+            <li><a class="chip label" href="https://arxiv.org/pdf/2603.20147">PDF <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+            <li><a class="chip label" href="https://github.com/nvidia-isaac/WBC-AGILE">Code <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+          </ul>
+        </div>
+      </li>
+
+      <li class="paper">
+        <p class="paper__meta label"><span>2025</span><br><span>IEEE ICRA</span></p>
+        <div>
+          <h3 class="paper__title"><a href="https://arxiv.org/abs/2503.10028">LEVA: A High-Mobility Logistic Vehicle with Legged Suspension</a></h3>
+          <p class="paper__authors">Marco Arnold*, Lukas Hildebrandt*, Kaspar Janssen*, <b>Efe Ongan*</b>, Pascal Bürge, Ádám Gyula Gábriel, James Kennedy, Rishi Lolla, Quanisha Oppliger, Micha Schaaf, Joseph Church, Michael Fritsche, Victor Klemm, Turcan Tuna, Giorgio Valsecchi, Cedric Weibel, Michael Wüthrich, Marco Hutter</p>
+          <p class="paper__gist">A wheeled robot with legged suspension that climbs stairs, loads its own cargo and carries up to 85 kg across rough terrain.</p>
+          <ul class="paper__links">
+            <li><a class="chip label" href="https://arxiv.org/abs/2503.10028">arXiv <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+            <li><a class="chip label" href="https://arxiv.org/pdf/2503.10028">PDF <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+            <li><a class="chip label" href="https://doi.org/10.1109/ICRA55743.2025.11128847">IEEE Xplore <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></a></li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+    <p class="papers__note label">* Equal contribution</p>
+  </section>
+
+  <section class="section" id="links" aria-labelledby="links-h">
+    <h2 class="label" id="links-h">Links</h2>
+    <ul class="links">
+      <li>
+        <a href="https://github.com/Nemantor">
+          <span class="links__name">GitHub</span>
+          <span class="links__url label">github.com/Nemantor</span>
+          <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+      </li>
+      <li>
+        <a href="https://arxiv.org/search/?searchtype=author&amp;query=Ongan%2C+E">
+          <span class="links__name">arXiv</span>
+          <span class="links__url label">All papers by author</span>
+          <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+      </li>
+      <li>
+        <a href="https://nemantor.github.io/sparse-3d-traversal-website/">
+          <span class="links__name">Sparse 3D Traversal</span>
+          <span class="links__url label">Project page &amp; videos</span>
+          <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" id="contact" aria-labelledby="contact-h">
+    <h2 class="label" id="contact-h">Contact me</h2>
+    <div>
+      <p class="lede">Questions about the papers, or anything else? Write to me.</p>
+      <!-- The address is stored backwards so that harvesting bots, which read the
+           raw HTML, find nothing usable. CSS flips it for display, and the script
+           at the end of the page turns it into a real mailto link. -->
+      <a class="biglink" id="mail" href="#contact" data-user="nagnoe" data-host="hc.zhte">
+        <span class="mail__text">hc.zhte@nagnoe</span>
+        <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <div class="contact__actions">
+        <button class="chip copy label" id="copy" type="button" aria-live="polite"><span>Copy address</span></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot label">
+  <span>&copy; 2026 Efe Arda Ongan</span>
+  <a href="#top">Top <svg class="arrow arrow--up" aria-hidden="true"><use href="#arrow"/></svg></a>
+</footer>
+
+<div class="lens" aria-hidden="true"></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var dark = window.matchMedia("(prefers-color-scheme: dark)");
+  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ------------------------------------------------------------------
+     Dot field: a rolling surface drawn as dots in perspective, moving
+     slowly towards the viewer. Bigger dots sit on the crests, so the
+     shape reads through dot size alone. One colour, on a clear canvas.
+     ------------------------------------------------------------------ */
+  var field = (function () {
+    var canvas = document.getElementById("field");
+    if (!canvas || !canvas.getContext) return null;
+    var ctx = canvas.getContext("2d");
+
+    var STEP = 0.15;                 /* grid spacing, world units        */
+    var Z_NEAR = 0.85, Z_FAR = 5.2;  /* depth range of the visible rows  */
+    var SPEED = 0.22;                /* forward travel, units per second */
+    var DOT = 0.042;                 /* largest dot radius, world units  */
+    var TAU = Math.PI * 2;
+
+    var W = 0, H = 0, ratio = 1, ink = "#000";
+    var start = performance.now(), frame = 0, seen = true;
+    var sway = 0, swayTo = 0;
+
+    function height(x, z, t) {
+      return 0.62 * Math.sin(x * 1.25 + t * 0.45) * Math.cos(z * 0.9)
+           + 0.38 * Math.sin(z * 1.7 + x * 0.6 - t * 0.7);
+    }
+
+    function paint(now) {
+      var t = (now - start) / 1000;
+      var travel = t * SPEED;
+      var focal = H * 0.95;          /* camera sits one unit above the surface */
+      var horizon = H * 0.08;
+      var cols = Math.min(90, Math.ceil((W / focal) * Z_FAR / STEP / 2) + 2);
+      var first = Math.ceil((Z_NEAR + travel) / STEP);   /* nearest row still in view */
+      var last = Math.floor((Z_FAR + travel) / STEP);
+      var row, i, x, z, zw, y, r, sx, sy, grow;
+
+      sway += (swayTo - sway) * 0.05;
+
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = ink;
+      ctx.beginPath();
+
+      for (row = last; row >= first; row--) {
+        zw = row * STEP;                               /* position on the surface */
+        z = zw - travel;                               /* distance from the camera */
+        grow = Math.min(1, (Z_FAR - z) / 0.9);         /* rows swell in at the far edge */
+        for (i = -cols; i <= cols; i++) {
+          x = (i + (row % 2 ? 0.5 : 0)) * STEP;        /* every other row is offset */
+          y = height(x, zw, t);
+          r = DOT * (0.61 + 0.39 * y) * grow * focal / z;
+          if (r < 0.3) continue;
+          sx = W / 2 + focal * (x - sway) / z;
+          sy = horizon + focal * (1 - 0.2 * y) / z;
+          if (sx < -r || sx > W + r || sy > H + r) continue;
+          ctx.moveTo(sx + r, sy);
+          ctx.arc(sx, sy, r, 0, TAU);
+        }
+      }
+      ctx.fill();
+    }
+
+    function loop(now) {
+      paint(now);
+      frame = requestAnimationFrame(loop);
+    }
+    function play() {
+      if (calm || frame || !seen || document.hidden) return;
+      frame = requestAnimationFrame(loop);
+    }
+    function pause() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    function size() {
+      var box = canvas.getBoundingClientRect();
+      ratio = Math.min(window.devicePixelRatio || 1, 2);
+      W = box.width; H = box.height;
+      canvas.width = Math.max(1, Math.round(W * ratio));
+      canvas.height = Math.max(1, Math.round(H * ratio));
+      paint(performance.now());
+    }
+    function recolour() {
+      ink = getComputedStyle(root).getPropertyValue("--ink").trim() || "#000";
+      paint(performance.now());
+    }
+
+    if ("ResizeObserver" in window) new ResizeObserver(size).observe(canvas);
+    else window.addEventListener("resize", size);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        seen = entries[0].isIntersecting;
+        if (seen) play(); else pause();
+      }).observe(canvas);
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) pause(); else play();
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType !== "touch") swayTo = (e.clientX / window.innerWidth - 0.5) * 0.7;
+    }, { passive: true });
+
+    size();
+    play();
+    return { recolour: recolour };
+  })();
+
+  /* ---- Invert: swap the two colours and remember the choice. ---- */
+  var button = document.getElementById("invert");
+  var themeColor = document.querySelector('meta[name="theme-color"]');
+
+  function theme() {
+    return root.getAttribute("data-theme") || (dark.matches ? "dark" : "light");
+  }
+  function sync() {
+    var isDark = theme() === "dark";
+    button.setAttribute("aria-pressed", String(isDark));
+    themeColor.setAttribute("content", isDark ? "#000000" : "#ffffff");
+    if (field) field.recolour();
+  }
+  button.addEventListener("click", function () {
+    var next = theme() === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("bw-theme", next); } catch (e) {}
+    sync();
+  });
+  if (dark.addEventListener) dark.addEventListener("change", sync);
+  sync();
+
+  /* ---- Email: rebuild the address from its reversed parts. ---- */
+  var mail = document.getElementById("mail"), address = "";
+  if (mail) {
+    var flip = function (s) { return s.split("").reverse().join(""); };
+    var shown = mail.querySelector(".mail__text");
+    address = flip(mail.getAttribute("data-user")) + "@" + flip(mail.getAttribute("data-host"));
+    shown.textContent = address;
+    shown.className = "mail__text is-plain";
+    mail.setAttribute("href", "mailto:" + address);
+  }
+
+  /* ---- Copy the email address to the clipboard. ---- */
+  var copy = document.getElementById("copy");
+  if (copy && address) copy.addEventListener("click", function () {
+    var text = copy.querySelector("span");
+
+    function say(message) {
+      text.textContent = message;
+      setTimeout(function () { text.textContent = "Copy address"; }, 1800);
+    }
+    function fallback() {
+      var box = document.createElement("textarea"), ok = false;
+      box.value = address;
+      box.setAttribute("readonly", "");
+      box.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(box);
+      box.select();
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(box);
+      say(ok ? "Copied" : "Copy failed");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(address).then(function () { say("Copied"); }, fallback);
+    } else {
+      fallback();
+    }
+  });
+
+  /* ---- Lens: only for a real mouse, and never against reduced motion. ---- */
+  var lens = document.querySelector(".lens");
+  var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  if (!lens || !fine || calm) return;
+
+  var x = 0, y = 0, tx = 0, ty = 0, raf = 0, on = false;
+
+  function step() {
+    x += (tx - x) * 0.22;
+    y += (ty - y) * 0.22;
+    lens.style.translate = x.toFixed(1) + "px " + y.toFixed(1) + "px";
+    raf = (Math.abs(tx - x) > 0.1 || Math.abs(ty - y) > 0.1) ? requestAnimationFrame(step) : 0;
+  }
+  window.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch") return;
+    tx = e.clientX; ty = e.clientY;
+    if (!on) { x = tx; y = ty; on = true; lens.classList.add("is-on"); }
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: true });
+
+  function hide() { on = false; lens.classList.remove("is-on"); }
+  root.addEventListener("mouseleave", hide);
+  window.addEventListener("blur", hide);
+})();
+</script>
+</body>
+</html>
