@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Efe Arda Ongan — Robotics and Reinforcement Learning</title>
-<meta name="description" content="Efe Arda Ongan (Efe Ongan): robotics and reinforcement learning for humanoid and legged robots. Papers, project pages and contact.">
+<meta name="description" content="Efe Arda Ongan (Efe Ongan): pushing robots to their extremes. Robotics and reinforcement learning for humanoid and legged robots. Papers, project pages and contact.">
 <meta name="author" content="Efe Arda Ongan">
 <link rel="canonical" href="https://nemantor.github.io/">
 
 <!-- How the page appears when its link is shared. -->
 <meta property="og:type" content="profile">
 <meta property="og:title" content="Efe Arda Ongan">
-<meta property="og:description" content="Robotics and reinforcement learning for humanoid and legged robots. Papers, project pages and contact.">
+<meta property="og:description" content="Pushing robots to their extremes. Robotics and reinforcement learning for humanoid and legged robots. Papers, project pages and contact.">
 <meta property="og:url" content="https://nemantor.github.io/">
 <meta property="og:site_name" content="Efe Arda Ongan">
 <meta property="profile:first_name" content="Efe Arda">
@@ -182,6 +182,13 @@
     .name span { display: block; }
   }
 
+  .aim {
+    display: flex; flex-direction: column; gap: .6rem;
+    margin-top: clamp(1.25rem, 2.8vw, 2.5rem);
+    font-weight: 700; font-size: clamp(1.625rem, 3.3vw, 3rem);
+    line-height: 1; letter-spacing: -.04em;
+  }
+
   /* The dot field is drawn by the script at the end of the page. */
   .intro__field { position: relative; min-height: 15rem; }
   .intro__field canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
@@ -345,6 +352,7 @@
         <li>Humanoid &amp; legged locomotion</li>
       </ul>
       <h1 class="name" id="name"><span>Efe Arda</span> <span>Ongan</span></h1>
+      <p class="aim"><span class="label">Interested in</span> Pushing robots to their extremes.</p>
     </div>
     <div class="intro__field" aria-hidden="true"><canvas id="field"></canvas></div>
   </section>
