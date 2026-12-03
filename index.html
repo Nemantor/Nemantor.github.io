@@ -18,7 +18,7 @@
 <style>
   /* ------------------------------------------------------------------
      The whole palette. Nothing else on this page declares a colour,
-     apart from the two blend layers that need a literal white to invert.
+     apart from the cursor lens, which needs a literal white to invert.
      ------------------------------------------------------------------ */
   :root {
     --ink: #000;
@@ -29,7 +29,6 @@
     --rule: 2px;
 
     --sans: "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif;
-    --serif: Baskerville, "Hoefler Text", Georgia, "Times New Roman", serif;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
     color-scheme: light;
@@ -67,7 +66,7 @@
 
   :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   ::selection { background: var(--ink); color: var(--paper); }
-  .half--ink ::selection, .foot ::selection { background: var(--paper); color: var(--ink); }
+  .foot ::selection { background: var(--paper); color: var(--ink); }
 
   .sr-only {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
@@ -118,7 +117,6 @@
     .brand { font-size: 1rem; }
     .nav { gap: .7rem; }
     .nav .label { letter-spacing: .06em; }
-    .nav__extra { display: none; }
     .invert { padding: .5rem; }
     .invert__text {
       position: absolute; width: 1px; height: 1px; margin: -1px;
@@ -168,17 +166,6 @@
   .section > .label::before { content: ""; width: .75em; height: .75em; background: var(--ink); }
   @media (max-width: 45rem) { .section { grid-template-columns: 1fr; } }
 
-  .statement {
-    font-weight: 700; font-size: clamp(2.25rem, 7vw, 6rem);
-    line-height: .92; letter-spacing: -.045em;
-    text-wrap: balance;
-  }
-  .lede {
-    max-width: 40ch;
-    font-size: clamp(1.0625rem, 1.6vw, 1.3125rem); line-height: 1.4;
-  }
-  .statement + .lede { margin-top: 1.5rem; }
-
   /* -------------------------------------------------------- papers -- */
   .papers { border-top: var(--rule) solid var(--ink); }
   .paper {
@@ -217,7 +204,7 @@
   @media (max-width: 45rem) { .section > .papers__note { grid-column: 1; } }
 
   /* --------------------------------------------------------- links -- */
-  .links { border-top: var(--rule) solid var(--ink); }
+  .links li:first-child a { border-top: var(--rule) solid var(--ink); }
   .links a {
     display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: baseline; column-gap: 1.25rem;
@@ -237,120 +224,6 @@
     .links a { grid-template-columns: minmax(0, 1fr) auto; row-gap: .5rem; }
     .links__url { grid-row: 2; grid-column: 1 / -1; text-align: left; }
   }
-
-  /* --------------------------------------------------------- split -- */
-  .split {
-    --word: clamp(4rem, 14vw, 15rem);
-    position: relative;
-    display: grid; grid-template-columns: 1fr 1fr;
-    min-height: clamp(24rem, 78vh, 52rem);
-    border-bottom: var(--rule) solid var(--ink);
-    scroll-margin-top: var(--bar-h);
-  }
-  .half {
-    display: grid; grid-template-rows: 1fr auto 1fr;
-    min-width: 0;
-    padding: var(--gutter);
-  }
-  .half--paper { padding-right: 0; }
-  .half--ink { padding-left: 0; background: var(--ink); color: var(--paper); }
-
-  .half__top { align-self: start; }
-  .half__note {
-    align-self: end;
-    max-width: 21ch;
-    font-size: clamp(1rem, 1.5vw, 1.25rem); line-height: 1.3;
-  }
-  .half--ink .half__top { justify-self: end; text-align: right; }
-
-  .word {
-    font-weight: 700; font-size: var(--word);
-    line-height: .85; letter-spacing: -.055em;
-  }
-  .half--paper .word { justify-self: end; padding-right: .5em; }
-  .half--ink .word { justify-self: start; padding-left: .5em; }
-
-  /* A white disc in "difference" mode inverts whatever is behind it, so it
-     is black on the white half and white on the black half, split exactly on
-     the seam. The black glyph leaves the backdrop untouched. */
-  .amp {
-    position: absolute; left: 50%; top: 50%;
-    display: flex; align-items: center; justify-content: center;
-    width: .72em; height: .72em;
-    font-size: var(--word);
-    translate: -50% -50%;
-    border-radius: 50%;
-    background: #fff; color: #000;
-    mix-blend-mode: difference;
-  }
-  .amp span { font: italic 400 .5em/1 var(--serif); translate: 0 -.04em; }
-
-  @media (max-width: 45rem) {
-    .split {
-      --word: clamp(4rem, 30vw, 13rem);
-      grid-template-columns: 1fr; grid-template-rows: 1fr 1fr;
-    }
-    .half--paper {
-      grid-template-rows: auto 1fr auto;
-      padding: var(--gutter) var(--gutter) 0;
-    }
-    .half--paper .half__note { align-self: start; margin-top: .75rem; }
-    .half--paper .word { order: 3; justify-self: start; padding: 0 0 .5em; }
-
-    .half--ink {
-      grid-template-rows: auto 1fr;
-      padding: 0 var(--gutter) var(--gutter);
-    }
-    .half--ink .word { order: 1; padding: .5em 0 0; }
-    .half--ink .half__top { order: 2; align-self: end; justify-self: start; text-align: left; }
-  }
-
-  /* --------------------------------------------------------- rules -- */
-  .rules { border-top: var(--rule) solid var(--ink); }
-  .rules li {
-    display: grid; grid-template-columns: 3.5rem minmax(0, 1.1fr) minmax(0, 1fr);
-    column-gap: 1.5rem; align-items: baseline;
-    padding: clamp(1.25rem, 2.5vw, 2rem) 0;
-    border-bottom: var(--rule) solid var(--ink);
-  }
-  .rules h3 {
-    font-weight: 700; font-size: clamp(1.625rem, 3.6vw, 3rem);
-    line-height: 1; letter-spacing: -.035em;
-  }
-  .rules p { max-width: 36ch; }
-  @media (max-width: 60rem) {
-    .rules li { grid-template-columns: 2.75rem minmax(0, 1fr); }
-    .rules p { grid-column: 2; margin-top: .6rem; }
-  }
-
-  /* ---------------------------------------------------------- tone -- */
-  /* Nine halftone steps. Each swatch is a 14px tile holding two dots on a
-     staggered grid; --r is the dot radius that yields the stated coverage. */
-  .ramp {
-    display: grid; grid-template-columns: repeat(9, minmax(0, 1fr));
-    margin-top: clamp(2rem, 5vw, 4rem);
-    border: var(--rule) solid var(--ink);
-  }
-  .ramp li { display: grid; }
-  .tone {
-    display: block; height: clamp(5.5rem, 11vw, 9rem);
-    background-color: var(--bg, var(--paper));
-    background-size: 14px 14px;
-  }
-  .tone--light { --bg: var(--paper); --dot: var(--ink); --p1: 75% 25%; --p2: 25% 75%; }
-  .tone--dark { --bg: var(--ink); --dot: var(--paper); --p1: 25% 25%; --p2: 75% 75%; }
-  .tone--dots {
-    background-image:
-      radial-gradient(circle at var(--p1), var(--dot) 0 calc(var(--r) - .3px), transparent calc(var(--r) + .3px)),
-      radial-gradient(circle at var(--p2), var(--dot) 0 calc(var(--r) - .3px), transparent calc(var(--r) + .3px));
-  }
-  .tone--half { background-image: repeating-conic-gradient(var(--ink) 0 25%, var(--paper) 0 50%); }
-  .ramp .label {
-    padding: .55rem 0;
-    border-top: var(--rule) solid var(--ink);
-    font-size: .6875rem; letter-spacing: .04em; text-align: center;
-  }
-  .caption { margin-top: .9rem; }
 
   /* ---------------------------------------------------------- foot -- */
   .foot {
@@ -398,7 +271,6 @@
   <nav class="nav" aria-label="Sections">
     <a class="label" href="#papers">Papers</a>
     <a class="label" href="#links">Links</a>
-    <a class="label nav__extra" href="#about">About</a>
     <button class="invert label" id="invert" type="button" aria-pressed="false">
       <span class="invert__icon" aria-hidden="true"></span>
       <span class="invert__text">Invert</span>
@@ -494,74 +366,10 @@
     </ul>
   </section>
 
-  <section class="split" id="about" aria-labelledby="about-h">
-    <h2 class="sr-only" id="about-h">About this page: black &amp; white</h2>
-
-    <div class="half half--paper">
-      <p class="half__top label">#000000</p>
-      <p class="word" aria-hidden="true">Black</p>
-      <p class="half__note">A webpage in exactly two colours, and nothing in between.</p>
-    </div>
-
-    <div class="half half--ink">
-      <p class="half__top label">#FFFFFF</p>
-      <p class="word" aria-hidden="true">White</p>
-    </div>
-
-    <div class="amp" aria-hidden="true"><span>&amp;</span></div>
-  </section>
-
-  <section class="section" id="rules" aria-labelledby="rules-h">
-    <h2 class="label" id="rules-h">Rules</h2>
-    <ol class="rules">
-      <li>
-        <span class="label" aria-hidden="true">01</span>
-        <h3>Two colours.</h3>
-        <p>Black is #000000. White is #FFFFFF. That is the whole palette.</p>
-      </li>
-      <li>
-        <span class="label" aria-hidden="true">02</span>
-        <h3>Nothing in between.</h3>
-        <p>No grey, no tint, no accent. Where a tone is needed, it is built from pattern.</p>
-      </li>
-      <li>
-        <span class="label" aria-hidden="true">03</span>
-        <h3>Contrast does the work.</h3>
-        <p>Size, weight and empty space carry the hierarchy that colour usually would.</p>
-      </li>
-      <li>
-        <span class="label" aria-hidden="true">04</span>
-        <h3>It flips.</h3>
-        <p>Press Invert and black becomes white, white becomes black. Still two colours.</p>
-      </li>
-    </ol>
-  </section>
-
-  <section class="section" id="tone" aria-labelledby="tone-h">
-    <h2 class="label" id="tone-h">Tone</h2>
-    <div>
-      <p class="statement">Grey, without grey.</p>
-      <p class="lede">Printers have done this for well over a century: change the size of the dots and the eye does the mixing. Every square below is only black and white.</p>
-
-      <ol class="ramp" aria-label="Nine halftone steps from white to black">
-        <li><i class="tone"></i><span class="label">0</span></li>
-        <li><i class="tone tone--dots tone--light" style="--r:1.97px"></i><span class="label">12</span></li>
-        <li><i class="tone tone--dots tone--light" style="--r:2.79px"></i><span class="label">25</span></li>
-        <li><i class="tone tone--dots tone--light" style="--r:3.42px"></i><span class="label">37</span></li>
-        <li><i class="tone tone--half"></i><span class="label">50</span></li>
-        <li><i class="tone tone--dots tone--dark" style="--r:3.42px"></i><span class="label">63</span></li>
-        <li><i class="tone tone--dots tone--dark" style="--r:2.79px"></i><span class="label">75</span></li>
-        <li><i class="tone tone--dots tone--dark" style="--r:1.97px"></i><span class="label">88</span></li>
-        <li><i class="tone tone--dark"></i><span class="label">100</span></li>
-      </ol>
-      <p class="caption label">Ink coverage, per cent</p>
-    </div>
-  </section>
 </main>
 
 <footer class="foot label">
   <span>&copy; 2026 Efe Arda Ongan</span>
-  <span>#000000 + #FFFFFF</span>
   <a href="#top">Top <svg class="arrow arrow--up" aria-hidden="true"><use href="#arrow"/></svg></a>
 </footer>
 
