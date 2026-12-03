@@ -115,8 +115,10 @@
   }
   @media (max-width: 30rem) {
     .brand { font-size: 1rem; }
-    .nav { gap: .7rem; }
+    .bar { gap: .6rem; }
+    .nav { gap: .6rem; }
     .nav .label { letter-spacing: .06em; }
+    .nav__extra { display: none; }
     .invert { padding: .5rem; }
     .invert__text {
       position: absolute; width: 1px; height: 1px; margin: -1px;
@@ -225,6 +227,28 @@
     .links__url { grid-row: 2; grid-column: 1 / -1; text-align: left; }
   }
 
+  /* ------------------------------------------------------- contact -- */
+  .lede {
+    max-width: 40ch;
+    font-size: clamp(1.0625rem, 1.6vw, 1.3125rem); line-height: 1.4;
+  }
+  .biglink {
+    display: inline-flex; align-items: baseline; gap: .2em;
+    margin: 1.25rem 0 0 -.12em; padding: .1em .12em .16em;
+    font-weight: 700; font-size: clamp(1.875rem, 6.6vw, 6rem);
+    line-height: 1; letter-spacing: -.045em;
+    text-decoration: none;
+    border-bottom: max(3px, .06em) solid currentColor;
+    overflow-wrap: anywhere;
+  }
+  .biglink:hover { background: var(--ink); color: var(--paper); border-bottom-color: var(--ink); }
+  /* Written backwards in the HTML; drawn right-to-left so it reads correctly. */
+  .mail__text { unicode-bidi: bidi-override; direction: rtl; }
+  .mail__text.is-plain { unicode-bidi: normal; direction: ltr; }
+  .contact__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; }
+  .copy { display: none; border-radius: 0; background: var(--paper); cursor: pointer; }
+  .js .copy { display: inline-flex; }
+
   /* ---------------------------------------------------------- foot -- */
   .foot {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
@@ -270,7 +294,8 @@
   <a class="brand" href="#top">Efe Arda Ongan</a>
   <nav class="nav" aria-label="Sections">
     <a class="label" href="#papers">Papers</a>
-    <a class="label" href="#links">Links</a>
+    <a class="label nav__extra" href="#links">Links</a>
+    <a class="label" href="#contact">Contact</a>
     <button class="invert label" id="invert" type="button" aria-pressed="false">
       <span class="invert__icon" aria-hidden="true"></span>
       <span class="invert__text">Invert</span>
@@ -366,6 +391,22 @@
     </ul>
   </section>
 
+  <section class="section" id="contact" aria-labelledby="contact-h">
+    <h2 class="label" id="contact-h">Contact me</h2>
+    <div>
+      <p class="lede">Questions about the papers, or anything else? Write to me.</p>
+      <!-- The address is stored backwards so that harvesting bots, which read the
+           raw HTML, find nothing usable. CSS flips it for display, and the script
+           at the end of the page turns it into a real mailto link. -->
+      <a class="biglink" id="mail" href="#contact" data-user="nagnoe" data-host="hc.zhte">
+        <span class="mail__text">hc.zhte@nagnoe</span>
+        <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+      <div class="contact__actions">
+        <button class="chip copy label" id="copy" type="button" aria-live="polite"><span>Copy address</span></button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="foot label">
@@ -508,6 +549,44 @@
   });
   if (dark.addEventListener) dark.addEventListener("change", sync);
   sync();
+
+  /* ---- Email: rebuild the address from its reversed parts. ---- */
+  var mail = document.getElementById("mail"), address = "";
+  if (mail) {
+    var flip = function (s) { return s.split("").reverse().join(""); };
+    var shown = mail.querySelector(".mail__text");
+    address = flip(mail.getAttribute("data-user")) + "@" + flip(mail.getAttribute("data-host"));
+    shown.textContent = address;
+    shown.className = "mail__text is-plain";
+    mail.setAttribute("href", "mailto:" + address);
+  }
+
+  /* ---- Copy the email address to the clipboard. ---- */
+  var copy = document.getElementById("copy");
+  if (copy && address) copy.addEventListener("click", function () {
+    var text = copy.querySelector("span");
+
+    function say(message) {
+      text.textContent = message;
+      setTimeout(function () { text.textContent = "Copy address"; }, 1800);
+    }
+    function fallback() {
+      var box = document.createElement("textarea"), ok = false;
+      box.value = address;
+      box.setAttribute("readonly", "");
+      box.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(box);
+      box.select();
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(box);
+      say(ok ? "Copied" : "Copy failed");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(address).then(function () { say("Copied"); }, fallback);
+    } else {
+      fallback();
+    }
+  });
 
   /* ---- Lens: only for a real mouse, and never against reduced motion. ---- */
   var lens = document.querySelector(".lens");
