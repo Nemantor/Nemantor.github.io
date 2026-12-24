@@ -802,7 +802,7 @@
       }
       function panel(shape, degrees, joint, shank) {
         return {
-          round: shape === CAP, middle: put([0, 0, 0], degrees, joint, shank),
+          round: shape === CAP, centre: put([0, 0, 0], degrees, joint, shank),
           at: shape.map(function (row) { return row.map(function (p) { return put(p, degrees, joint, shank); }); })
         };
       }
@@ -819,50 +819,65 @@
         var see = lens(x, y, z, 0.4), gap = Math.max(0.8, 0.0105 * METRE * focal / z), loose = 0;
         joints.forEach(function (j) { loose = Math.max(loose, smooth((j[1] + j[2]) / (14 * DEG))); });
 
-        function surface(n, inner) {                             /* wound one way throughout, so that folds do not cancel out */
-          var g = n.on, i, k, a, b, c, d, area;
-          ctx.beginPath();
-          for (i = 0; i + 1 < g.length; i++) for (k = 0; k + 1 < g[i].length; k++) {
-            a = g[i][k]; b = g[i + 1][k]; c = g[i + 1][k + 1]; d = g[i][k + 1];
-            area = (c[0] - a[0]) * (d[1] - b[1]) - (d[0] - b[0]) * (c[1] - a[1]);
-            if (inner !== undefined && (area < 0) === inner) continue;
-            ctx.moveTo(a[0], a[1]);
-            if (area < 0) { ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); }
-            else { ctx.lineTo(d[0], d[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(b[0], b[1]); }
-            ctx.closePath();
-          }
+        /* The outlines of a panel: [what shows its hollow side, what shows its outside]. The
+           cells of its grid share their inner edges, so only the outer ones are drawn. */
+        function outlines(g) {
+          var wide = g[0].length, next = [{}, {}], kind = [];
+          function at(v) { return g[Math.floor(v / wide)][v % wide]; }
+          function same(i, k, s) { return !!kind[i] && kind[i][k] === s; }
+
+          g.slice(1).forEach(function (row, i) {
+            kind[i] = row.slice(1).map(function (c, k) {
+              var a = g[i][k], b = row[k], d = g[i][k + 1];
+              return (c[0] - a[0]) * (d[1] - b[1]) - (d[0] - b[0]) * (c[1] - a[1]) < 0 ? 1 : 0;
+            });
+          });
+          kind.forEach(function (row, i) {
+            row.forEach(function (s, k) {
+              var a = i * wide + k, b = a + wide;
+              function go(from, to) { (next[s][from] = next[s][from] || []).push(to); }
+              if (!same(i, k - 1, s)) go(a, b);
+              if (!same(i + 1, k, s)) go(b, b + 1);
+              if (!same(i, k + 1, s)) go(b + 1, a + 1);
+              if (!same(i - 1, k, s)) go(a + 1, a);
+            });
+          });
+          return next.map(function (from) {                      /* follow the edges round, loop by loop */
+            var path = new Path2D(), first, v;
+            for (first in from) while (from[first].length) {
+              v = +first; path.moveTo(at(v)[0], at(v)[1]);
+              while (from[v].length) { v = from[v].pop(); path.lineTo(at(v)[0], at(v)[1]); }
+              path.closePath();
+            }
+            return path;
+          });
         }
-        function paintIt(fillWith, strokeWith, width) {
-          ctx.lineWidth = width; ctx.strokeStyle = strokeWith; ctx.stroke();
-          if (fillWith) { ctx.fillStyle = fillWith; ctx.fill(); }
+        function paintIt(path, fillWith, strokeWith, width) {
+          ctx.lineWidth = width; ctx.strokeStyle = strokeWith; ctx.stroke(path);
+          if (fillWith) { ctx.fillStyle = fillWith; ctx.fill(path); }
         }
-        function edge(n, side) {                                 /* the points along one edge: 0 top, 1 right, 2 bottom, 3 left */
-          var g = n.at;
-          return side === 0 ? g[0] : side === 2 ? g[g.length - 1] : g.map(function (row) { return row[side === 1 ? row.length - 1 : 0]; });
-        }
-        function seam(n, side) {                                 /* drawn where the outside of the panel faces us */
-          var on = false;
-          ctx.beginPath();
-          edge(n, side).forEach(function (p) {
-            var v = see(p), shown = v[2] - see(n.middle)[2] < -0.02 * METRE;
-            if (shown) { if (on) ctx.lineTo(v[0], v[1]); else ctx.moveTo(v[0], v[1]); }
+        function seam(n, side) {                                 /* 0 top, 1 right, 2 bottom, 3 left edge, where its outside faces us */
+          var g = n.on, path = new Path2D(), on = false;
+          (side === 0 ? g[0] : side === 2 ? g[g.length - 1] : g.map(function (row) { return row[side === 1 ? row.length - 1 : 0]; })).forEach(function (v) {
+            var shown = v[2] - n.middle < -0.02 * METRE;
+            if (shown) { if (on) path.lineTo(v[0], v[1]); else path.moveTo(v[0], v[1]); }
             on = shown;
           });
-          paintIt(null, paper, gap);
+          paintIt(path, null, paper, gap);
         }
 
         panels.forEach(function (n) {
           var depth = 0, count = 0;
           n.on = n.at.map(function (row) { return row.map(function (p) { var v = see(p); depth += v[2]; count++; return v; }); });
-          n.back = depth / count;
+          n.back = depth / count; n.middle = see(n.centre)[2]; n.sides = outlines(n.on);
         });
         panels.sort(function (a, b) { return b.back - a.back; });
         ctx.lineJoin = "round";
-        panels.forEach(function (n) { surface(n); paintIt(paper, paper, 2 * halo); });
+        panels.forEach(function (n) { n.sides.forEach(function (path) { paintIt(path, null, paper, 2 * halo); }); });
         panels.forEach(function (n) {
-          if (loose > 0) { surface(n); paintIt(null, paper, 2 * gap * loose); }
-          surface(n, true); paintIt(paper, ink, 1.5 * gap);      /* hollow, seen from inside */
-          surface(n, false); paintIt(ink, ink, 0.6);
+          if (loose > 0) n.sides.forEach(function (path) { paintIt(path, null, paper, 2 * gap * loose); });
+          paintIt(n.sides[0], paper, ink, 1.5 * gap);
+          paintIt(n.sides[1], ink, ink, 0.6);
           (n.round ? [2] : [0, 1, 2, 3]).forEach(function (side) { seam(n, side); });
         });
       } };
