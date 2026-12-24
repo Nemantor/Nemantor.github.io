@@ -146,7 +146,7 @@
     border: 2px solid currentColor;
     background: linear-gradient(90deg, currentColor 50%, transparent 50%);
   }
-  @media (max-width: 30rem) {
+  @media (max-width: 37.5rem) {
     .brand { font-size: 1rem; }
     .bar { gap: .6rem; }
     .nav { gap: .6rem; }
@@ -158,6 +158,12 @@
       overflow: hidden; clip-path: inset(50%); white-space: nowrap;
     }
   }
+  /* On phones "Minigames" becomes "Games"; the narrowest ones have no room for it. */
+  @media (max-width: 25.5rem) {
+    .bar, .nav { gap: .5rem; }
+    .nav__long { display: none; }
+  }
+  @media (max-width: 22.4rem) { .nav__games { display: none; } }
 
   /* --------------------------------------------------------- intro -- */
   .intro {
@@ -244,6 +250,22 @@
     .paper__meta span:last-child::before { content: " / "; }
   }
   @media (max-width: 45rem) { .section > .papers__note { grid-column: 1; } }
+
+  /* ----------------------------------------------------- minigames -- */
+  /* A game sits in the same row as a paper, and adds its picture. */
+  .cover {
+    position: relative; display: block;
+    margin-top: 1.1rem; aspect-ratio: 16 / 9;
+    border: var(--rule) solid var(--ink);
+  }
+  @media (max-width: 45rem) { .cover { aspect-ratio: 4 / 3; } }
+  .cover canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+  .cover__play {
+    position: absolute; left: clamp(.6rem, 2vw, 1.25rem); bottom: clamp(.6rem, 2vw, 1.25rem);
+    background: var(--ink); color: var(--paper);
+    box-shadow: 0 0 0 4px var(--paper);          /* stands clear of the picture */
+  }
+  .cover:hover .cover__play { background: var(--paper); color: var(--ink); }
 
   /* --------------------------------------------------------- links -- */
   .links li:first-child a { border-top: var(--rule) solid var(--ink); }
@@ -334,6 +356,7 @@
   <a class="brand" href="#top">Efe Arda Ongan</a>
   <nav class="nav" aria-label="Sections">
     <a class="label" href="#papers">Papers</a>
+    <a class="label nav__games" href="#minigames"><span class="nav__long">Mini</span>games</a>
     <a class="label nav__extra" href="#links">Links</a>
     <a class="label" href="#contact">Contact</a>
     <button class="invert label" id="invert" type="button" aria-pressed="false">
@@ -403,6 +426,23 @@
       </li>
     </ol>
     <p class="papers__note label">* Equal contribution</p>
+  </section>
+
+  <section class="section" id="minigames" aria-labelledby="minigames-h">
+    <h2 class="label" id="minigames-h">Minigames</h2>
+    <ul class="papers">
+      <li class="paper">
+        <p class="paper__meta label"><span>2026</span><br><span>Browser game</span></p>
+        <div>
+          <h3 class="paper__title"><a href="flying-squirrel-island/">Flying squirrel island</a></h3>
+          <p class="paper__gist">A four-legged robot with wings between its legs. Run, jump and glide around an island, from target to target, against the clock. With touch, keyboard or gamepad.</p>
+          <a class="cover" href="flying-squirrel-island/" aria-label="Play Flying squirrel island">
+            <canvas data-cover="flying-squirrel-island/cover.js" aria-hidden="true"></canvas>
+            <span class="cover__play chip label">Play <svg class="arrow" aria-hidden="true"><use href="#arrow"/></svg></span>
+          </a>
+        </div>
+      </li>
+    </ul>
   </section>
 
   <section class="section" id="links" aria-labelledby="links-h">
@@ -721,6 +761,86 @@
     return { recolour: recolour };
   })();
 
+  /* ------------------------------------------------------------------
+     Covers of the minigames. Each game keeps its picture beside its own
+     files: a script that hands over one function, minigameCover, which
+     draws the picture for a given moment. Here the picture gets its size
+     and its two colours. It is fetched when it comes near the screen, and
+     it moves only while it is in view.
+     ------------------------------------------------------------------ */
+  var covers = [].map.call(document.querySelectorAll("canvas[data-cover]"), function (canvas) {
+    var ctx = canvas.getContext("2d"), draw = null, asked = false;
+    var W = 0, H = 0, ratio = 1, ink = "#000", paper = "#fff";
+    var start = 0, frame = 0, seen = false;
+
+    function paint(now) {
+      if (!draw || !W) return;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      draw(ctx, W, H, calm ? 0 : Math.max(0, now - start) / 1000, ink, paper);
+    }
+    function loop(now) {
+      paint(now);
+      frame = requestAnimationFrame(loop);
+    }
+    function play() {
+      if (calm || frame || !draw || !seen || document.hidden) return;
+      frame = requestAnimationFrame(loop);
+    }
+    function pause() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    }
+    function size() {
+      ratio = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = Math.max(1, Math.round(W * ratio));
+      canvas.height = Math.max(1, Math.round(H * ratio));
+      paint(performance.now());
+    }
+    function recolour() {
+      var style = getComputedStyle(root);
+      ink = style.getPropertyValue("--ink").trim() || "#000";
+      paper = style.getPropertyValue("--paper").trim() || "#fff";
+      paint(performance.now());
+    }
+    function fetchOnce() {
+      var script;
+      if (asked) return;
+      asked = true;
+      script = document.createElement("script");
+      script.src = canvas.getAttribute("data-cover");
+      script.onload = function () {
+        draw = window.minigameCover;
+        start = performance.now();
+        paint(start);
+        play();
+      };
+      document.head.appendChild(script);
+    }
+
+    if ("ResizeObserver" in window) new ResizeObserver(size).observe(canvas);
+    else window.addEventListener("resize", size);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) fetchOnce();
+      }, { rootMargin: "600px" }).observe(canvas);
+      new IntersectionObserver(function (entries) {
+        seen = entries[0].isIntersecting;
+        if (seen) play(); else pause();
+      }).observe(canvas);
+    } else {
+      seen = true;
+      fetchOnce();
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) pause(); else play();
+    });
+
+    size();
+    return { recolour: recolour };
+  });
+
   /* ---- Invert: swap the two colours and remember the choice. ---- */
   var button = document.getElementById("invert");
   var themeColor = document.querySelector('meta[name="theme-color"]');
@@ -733,6 +853,7 @@
     button.setAttribute("aria-pressed", String(isDark));
     themeColor.setAttribute("content", isDark ? "#000000" : "#ffffff");
     if (field) field.recolour();
+    covers.forEach(function (cover) { cover.recolour(); });
   }
   button.addEventListener("click", function () {
     var next = theme() === "dark" ? "light" : "dark";
