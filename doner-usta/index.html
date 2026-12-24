@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Döner usta — Efe Arda Ongan</title>
+<meta name="description" content="A 3D toy for the browser: a humanoid robot shaves a turning döner with a very long knife and rolls the slices into dürüm. You set the thickness and the speed.">
+<meta name="author" content="Efe Arda Ongan">
+<link rel="canonical" href="https://nemantor.github.io/doner-usta/">
+
+<!-- How the page appears when its link is shared. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Döner usta">
+<meta property="og:description" content="A 3D toy for the browser: a humanoid robot shaves a turning döner with a very long knife and rolls the slices into dürüm. You set the thickness and the speed.">
+<meta property="og:url" content="https://nemantor.github.io/doner-usta/">
+<meta property="og:site_name" content="Efe Arda Ongan">
+<meta property="og:image" content="https://nemantor.github.io/doner-usta/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A white humanoid robot with colourful light lines slices a döner on its spit with a very long knife, in front of a wall of turquoise and Iznik tiles.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b3a40">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3a40'/%3E%3Cpath d='M16 2.5v27' stroke='%23b9d3cf' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M8.8 9.5h14.4c1 5.5-1.2 11.5-2.7 16.5h-9C10 21 7.8 15 8.8 9.5z' fill='%23b8622e'/%3E%3Cpath d='M8.6 13.3h14.9M9.3 17.2h13.5M10.4 21.2h11.3' stroke='%236d3214' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='7' r='3' fill='%23ff6a45'/%3E%3Cpath d='M3.5 21.5L28 15' stroke='%23fdf2de' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preload" href="sansita-swashed-800.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(figtree-500.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(figtree-700.woff2) format("woff2")}
+@font-face{font-family:"Sansita Swashed";font-weight:800;font-display:swap;src:url(sansita-swashed-800.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#0b3a40;--deep:#072a2f;--ink:#fdf2de;--soft:#b9d3cf;--hot:#ff6a45;--cop:#d98a58}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 Figtree,"Segoe UI",system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:var(--bg)}#stage:active{cursor:grabbing}
+header{position:fixed;top:0;left:0;right:0;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none;text-shadow:0 1px 10px #04262acc}
+h1{font:800 clamp(34px,6.2vw,54px)/1 "Sansita Swashed",Georgia,serif;margin:0;letter-spacing:-.01em}
+header p{margin:6px 0 0;color:#e6efe6;font-size:15px;max-width:26ch}
+#home{position:relative;pointer-events:auto;display:inline-flex;align-items:center;gap:5px;margin:0 0 7px -3px;font-weight:700;font-size:14px;line-height:20px;text-decoration:none;color:var(--ink)}#home:hover span{text-decoration:underline;text-underline-offset:.25em}
+#home::after{content:"";position:absolute;inset:-12px -12px -10px}#home svg{width:14px;height:14px}
+#tally{display:flex;gap:18px;text-align:right;margin:4px 0 0}#tally b{display:block;font:700 clamp(22px,3.4vw,32px)/1.05 Figtree,sans-serif;font-variant-numeric:tabular-nums}#tally span{font-size:14px;color:#e6efe6}
+#wait{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,80vw);text-align:center}#wait i{display:block;height:8px;border-radius:4px;background:var(--deep);margin-top:12px;overflow:hidden}#wait i::after{content:"";display:block;height:100%;width:var(--p,4%);background:var(--hot)}
+</style>
+<canvas id="stage" aria-label="3D view: the robot slices döner from a turning spit. Drag to look round it."></canvas>
+<header>
+  <div><a id="home" href="../"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4 6 10l6 6" fill="none" stroke="#fdf2de" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Efe Arda Ongan</span></a><h1>Döner usta</h1><p>28 HEJ drives and one very long knife</p></div>
+  <div id="tally" hidden><div><b id="kg">0 g</b><span>sliced</span></div><div><b id="wr">0</b><span>dürüm</span></div></div>
+</header>
+<div id="wait" role="status"><span id="wtxt">Sharpening the knife…</span><i id="bar"></i></div>
+<style>
+#bar2{position:fixed;left:0;right:0;bottom:0;padding:0 max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));display:flex;justify-content:center;pointer-events:none}
+#deck{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 18px;background:#072a2fe6;border-radius:18px;padding:8px 14px;max-width:1040px}
+#deck label{display:grid;grid-template-columns:auto auto;column-gap:10px;font-size:14px;color:var(--soft);width:150px}#deck output{color:var(--ink);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:30px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:#2b6a70}input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:#2b6a70}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8.5px;border-radius:50%;background:var(--ink);border:0}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:0}
+.btn{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#17525a;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}.btn:hover{background:#1f6670}.btn[aria-pressed=true]{background:var(--ink);color:#0b2f34}#play{background:var(--hot);color:#2a0d04;min-width:84px}#play:hover{background:#ff8463}
+#led{display:flex;gap:0}#led button{width:38px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}#led i{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #072a2f,0 0 0 3px #ffffff40}#led [aria-pressed=true] i{box-shadow:0 0 0 2px #072a2f,0 0 0 5px var(--ink)}
+.row{display:flex;gap:8px;align-items:center}
+#load{position:fixed;right:max(14px,env(safe-area-inset-right));top:112px;width:250px;background:#072a2fe6;border-radius:16px;padding:12px 14px 12px}#load h2{margin:0;font:700 16px/1.2 Figtree,sans-serif}#load p{margin:4px 0 8px;font-size:13px;line-height:1.35;color:var(--soft)}
+#load div{display:grid;grid-template-columns:1fr auto;font-size:14px;margin-top:6px}#load div span:last-of-type{font-variant-numeric:tabular-nums;color:var(--soft)}#load s{grid-column:1/-1;height:6px;border-radius:3px;background:#1b545b;overflow:hidden;text-decoration:none}#load s::after{content:"";display:block;height:100%;width:var(--v,0%);background:var(--cop)}
+#hint{position:fixed;left:50%;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:99px;background:#072a2fb8;font-size:14px;white-space:nowrap;pointer-events:none}
+@media(max-width:620px){#deck{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;padding:10px 12px;width:100%}#deck label{width:auto;order:-1}#play{width:100%}#led{width:100%;justify-content:space-between}.row:last-child{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);margin-top:4px}.btn{padding:0 8px}#led button{width:20%}.row{gap:8px}#load{top:auto;bottom:calc(178px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;padding:10px 12px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px}#load h2,#load p{grid-column:1/-1}#load p{margin:2px 0 0}header p{font-size:14px;max-width:20ch}#tally{gap:14px}}
+@media(max-height:620px){header p{display:none}#load{top:78px}}
+</style>
+<p id="hint" hidden>Drag to look round, pinch or scroll to zoom</p>
+<aside id="load" hidden aria-label="Joint loads of the knife arm"><h2>Knife arm, torque held</h2><p>Weight of arm and knife plus an assumed cutting force, against each drive's peak.</p></aside>
+<div id="bar2"><div id="deck" hidden>
+  <button class="btn" id="play">Pause</button>
+  <label for="th">Thickness<output id="tho">3 mm</output><input type="range" id="th" min="1" max="6" step="0.5" value="3"></label>
+  <label for="sp">Speed<output id="spo">1×</output><input type="range" id="sp" min="0.5" max="3" step="0.25" value="1"></label>
+  <div class="row"><div id="led" role="group" aria-label="Light colour"></div></div>
+  <div class="row"><button class="btn" id="fresh">New spit</button><button class="btn" id="lb" aria-pressed="false">Loads</button><button class="btn" id="snd" aria-pressed="false">Sound</button></div>
+</div></div>
+<script src="three.min.js"></script>
+<script src="kin.js"></script>
+<script src="moves.js"></script>
+<script src="leaves.js"></script>
+<script src="scene.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
